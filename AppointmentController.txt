@@ -1,0 +1,42 @@
+package com.craftware.dams9.controller;
+
+import com.craftware.dams9.dto.AppointmentRequest;
+import com.craftware.dams9.dto.AppointmentResponse;
+import com.craftware.dams9.entity.Appointment;
+import com.craftware.dams9.service.AppointmentService;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RequiredArgsConstructor
+@RestController
+@RequestMapping("/appointments")
+public class AppointmentController {
+    private final AppointmentService apSev;
+  @PreAuthorize("hasRole('ADMIN')")
+  @PostMapping
+ public ResponseEntity<AppointmentResponse>createAppointment(@Valid @RequestBody AppointmentRequest req){
+      AppointmentResponse res=apSev.createAppointment(req);
+      return new ResponseEntity<>(res, HttpStatus.CREATED);
+
+  }
+  @GetMapping
+  public ResponseEntity<List<AppointmentResponse>>getAllAppointment(){
+
+      return ResponseEntity.ok(apSev.getAllAppointment());
+  }
+  @PutMapping("/cancel/{id}")
+    public ResponseEntity<AppointmentResponse>cancelAppointment(@PathVariable Long id){
+      return ResponseEntity.ok(apSev.cancelAppointment(id));
+  }
+  @PreAuthorize("hasRole('ADMIN')")
+  @DeleteMapping("/{id}")
+    public ResponseEntity<String>deletedSuccessifully(@PathVariable Long id){
+      return ResponseEntity.ok(apSev.deleteAppointment(id));
+  }
+}
