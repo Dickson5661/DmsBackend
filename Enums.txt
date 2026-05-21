@@ -1,0 +1,19 @@
+package com.craftware.dams9.enums;
+
+public enum AppointmentStatus {
+    SCHEDULED,
+    CANCELLED
+}
+package com.craftware.dams9.enums;
+
+public enum ErrorType {
+    EXISTANCE,
+    AUTHENTICATION,
+    VALIDATION
+}
+package com.craftware.dams9.enums;
+
+public enum UserRole {
+    ADMIN,
+    DOCTOR
+}

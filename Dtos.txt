@@ -1,0 +1,134 @@
+package com.craftware.dams9.dto;
+
+
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import lombok.*;
+
+import java.time.LocalDateTime;
+
+@AllArgsConstructor
+@NoArgsConstructor
+@Data
+public class AppointmentRequest {
+    @NotBlank(message = "patient name required")
+    private String patientName;
+    @NotBlank(message = "patient gender required")
+    private String patientGender;
+    @NotNull(message = "patient age required")
+    private Integer patientAge;
+    @NotNull(message = "appointment time required")
+    private LocalDateTime apointmentTime;
+    @NotNull(message = "doctor required")
+    private Long doctorId;
+
+}
+/////////////////////////////////////////////////////////////////////////////////////////////////
+package com.craftware.dams9.dto;
+
+
+import com.craftware.dams9.enums.AppointmentStatus;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.time.LocalDateTime;
+@AllArgsConstructor
+@NoArgsConstructor
+@Data
+public class AppointmentResponse {
+    private Long id;
+    private String patientName;
+    private String patientGender;
+    private Integer patientAge;
+    private LocalDateTime apointmentTime;
+    private String doctorName;
+    private AppointmentStatus status;
+
+}
+
+////////////////////////////////////////////////////////////////////////////////////////
+package com.craftware.dams9.dto;
+
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
+
+public class DoctorResponse {
+    private Long id;
+    private String name;
+    private String specialization;
+}
+/////////////////////////////////////////////////////////////////////////////////////////
+package com.craftware.dams9.dto;
+
+import com.craftware.dams9.enums.ErrorType;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import org.springframework.validation.FieldError;
+
+import java.util.List;
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
+public class ErrorResponse {
+    private ErrorType errorType;
+    private String message;
+    private List<FieldErrorResponse>fieldErrors;
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////
+package com.craftware.dams9.dto;
+
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
+public class FieldErrorResponse {
+    private String field;
+    private String message;
+}
+///////////////////////////////////////////////////////////////////////////////////////////
+package com.craftware.dams9.dto;
+
+import jakarta.validation.constraints.NotBlank;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
+public class LoginRequest {
+    @NotBlank(message = "username  required")
+    private String userName;
+    @NotBlank(message = "password required")
+    private String password;
+}
+///////////////////////////////////////////////////////////////////////////////////////////
+package com.craftware.dams9.dto;
+
+import com.craftware.dams9.enums.UserRole;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
+public class LoginResponse {
+    private String token;
+    private String userName;
+   private UserRole role;
+
+}
+
+

@@ -1,0 +1,48 @@
+package com.craftware.dams9.security;
+
+import com.craftware.dams9.entity.User;
+import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.security.Keys;
+import org.springframework.stereotype.Component;
+
+import javax.crypto.SecretKey;
+import java.security.Key;
+import java.util.Date;
+
+@Component
+public class JwtUtil{
+    private  final static int EXP_TIME=3600000;
+    private  final String SECRET="mYsECRETmYsECRETmYsECRETmYsECRETmYsECRET";
+    private Key key= Keys.hmacShaKeyFor(SECRET.getBytes());
+
+    public Claims extractClaim(String token){
+        return Jwts.parser().verifyWith((SecretKey) key)
+                .build()
+                .parseSignedClaims(token)
+                .getPayload();
+
+    }
+
+    public String getUserName(String token){
+        return extractClaim(token).getSubject();
+    }
+    public boolean isTokenValid(String token){
+        try {
+            extractClaim(token);
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
+
+    }
+    public String generateToken(User u){
+        return Jwts.builder()
+                .subject(u.getUserName())
+                .claim("role",u.getRole().name())
+                .issuedAt(new Date())
+                .expiration(new Date(System.currentTimeMillis()+EXP_TIME))
+                .signWith(key)
+                .compact();
+    }
+}

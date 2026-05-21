@@ -1,0 +1,56 @@
+package com.craftware.dams9.Mapper;
+
+import com.craftware.dams9.dto.*;
+import com.craftware.dams9.entity.Appointment;
+import com.craftware.dams9.entity.Doctor;
+import com.craftware.dams9.entity.User;
+import com.craftware.dams9.enums.AppointmentStatus;
+import org.springframework.validation.FieldError;
+
+public class MappClass {
+    public static LoginResponse convertToLoginResponse(User u, String token){
+        LoginResponse res=new LoginResponse();
+        res.setUserName(u.getUserName());
+        res.setToken(token);
+        res.setRole(u.getRole());
+        return  res;
+    }
+
+    public static FieldErrorResponse convertToFieldErrorResponse(FieldError fieldError) {
+        FieldErrorResponse res=new FieldErrorResponse();
+        res.setField(fieldError.getField());
+        res.setMessage(fieldError.getDefaultMessage());
+        return res;
+    }
+
+    public static DoctorResponse convertToDoctorResponse(Doctor doctor) {
+        DoctorResponse res=new DoctorResponse();
+        res.setName(doctor.getName());
+        res.setId(doctor.getId());
+        res.setSpecialization(doctor.getSpecialization());
+        return res;
+    }
+
+    public static Appointment converToAppointmentEntity(AppointmentRequest req,Doctor doctor) {
+        Appointment app=new Appointment();
+        app.setPatientName(req.getPatientName());
+        app.setPatientGender(req.getPatientGender());
+        app.setPatientAge(req.getPatientAge());
+        app.setApointmentTime(req.getApointmentTime());
+        app.setAppointmentStatus(AppointmentStatus.SCHEDULED);
+        app.setDoctor(doctor);
+        return app;
+    }
+
+    public static AppointmentResponse convertToAppointmentResponse(Appointment saved) {
+        AppointmentResponse res=new AppointmentResponse();
+        res.setId(saved.getId());
+        res.setPatientName(saved.getPatientName());
+        res.setPatientAge(saved.getPatientAge());
+        res.setPatientGender(saved.getPatientGender());
+        res.setDoctorName(saved.getDoctor().getName());
+        res.setApointmentTime(saved.getApointmentTime());
+        res.setStatus(saved.getAppointmentStatus());
+        return  res;
+    }
+}

@@ -1,0 +1,33 @@
+package com.craftware.dams9.repository;
+
+import com.craftware.dams9.entity.Appointment;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.List;
+import java.util.Optional;
+
+public interface AppointmentRepository extends JpaRepository<Appointment,Long> {
+    Optional<List<Appointment>>findByDoctorId(Long id);
+}
+//////////////////////////////////////////////////////////////////////////////////////
+package com.craftware.dams9.repository;
+
+import com.craftware.dams9.entity.Doctor;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.Optional;
+
+public interface DoctorRepository extends JpaRepository<Doctor,Long> {
+    Optional<Doctor> findByUserId(Long id);
+}
+////////////////////////////////////////////////////////////////////////////////////////
+package com.craftware.dams9.repository;
+
+import com.craftware.dams9.entity.User;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.Optional;
+
+public interface UserRepository extends JpaRepository<User,Long> {
+   Optional<User> findByUserName(String userName);
+}

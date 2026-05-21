@@ -1,0 +1,66 @@
+package com.craftware.dams9.configuration;
+
+import com.craftware.dams9.entity.Doctor;
+import com.craftware.dams9.entity.User;
+import com.craftware.dams9.enums.ErrorType;
+import com.craftware.dams9.enums.UserRole;
+import com.craftware.dams9.exception.CustomEXception;
+import com.craftware.dams9.repository.DoctorRepository;
+import com.craftware.dams9.repository.UserRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.boot.CommandLineRunner;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.security.crypto.password.PasswordEncoder;
+
+@Configuration
+@RequiredArgsConstructor
+public class DataSeeder {
+    private  final UserRepository uRepo;
+    private final PasswordEncoder pEncoder;
+    private final DoctorRepository dRepo;
+    @Bean
+    public CommandLineRunner initata(){
+        return args->{
+            if(uRepo.count()==0){
+                User user1=createUser("Admin1","A1", UserRole.ADMIN);
+                User user2=createUser("Doctor1","D1", UserRole.DOCTOR);
+                User user3=createUser("Doctor2","D2", UserRole.DOCTOR);
+                User user4=createUser("Doctor3","D3", UserRole.DOCTOR);
+                uRepo.save(user1);
+                uRepo.save(user2);
+                uRepo.save(user3);
+                uRepo.save(user4);
+            }
+           if(dRepo.count()==0){
+               User user2=uRepo.findByUserName("Doctor1").orElseThrow(()->new CustomEXception("Invalled User", ErrorType.EXISTANCE));
+               User user3=uRepo.findByUserName("Doctor2").orElseThrow(()->new CustomEXception("Invalled User", ErrorType.EXISTANCE));
+               User user4=uRepo.findByUserName("Doctor3").orElseThrow(()->new CustomEXception("Invalled User", ErrorType.EXISTANCE));
+               Doctor d1=createDoctor("Dr.Smith","Dental",user2);
+               Doctor d2=createDoctor("Dr.Grace","Phsychologist",user3);
+               Doctor d3=createDoctor("Dr.Christian","Nutrition",user4);
+               dRepo.save(d1);
+               dRepo.save(d2);
+               dRepo.save(d3);
+           }
+
+
+        };
+    }
+
+    private Doctor createDoctor(String name, String spec, User user) {
+        Doctor d=new Doctor();
+        d.setName(name);
+        d.setUser(user);
+        d.setSpecialization(spec);
+        return d;
+    }
+
+    private User createUser(String uName, String psw, UserRole userRole) {
+        User u=new User();
+        u.setUserName(uName);
+        u.setRole(userRole);
+        u.setPassword(pEncoder.encode(psw));
+        return u;
+    }
+}

@@ -1,0 +1,54 @@
+package com.craftware.dams9.exception;
+
+import com.craftware.dams9.enums.ErrorType;
+import lombok.Getter;
+
+@Getter
+public class CustomEXception extends RuntimeException {
+
+    private final ErrorType errorType;
+
+    public CustomEXception(String message, ErrorType errorType) {
+        super(message);
+        this.errorType=errorType;
+
+    }
+}
+///////////////////////////////////////////////////////////////////////////////
+package com.craftware.dams9.exception;
+
+import com.craftware.dams9.Mapper.MappClass;
+import com.craftware.dams9.dto.ErrorResponse;
+import com.craftware.dams9.dto.FieldErrorResponse;
+import com.craftware.dams9.enums.ErrorType;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+
+import java.util.List;
+
+@RestControllerAdvice
+public class GlobalException {
+
+    @ExceptionHandler(CustomEXception.class)
+    public ResponseEntity<ErrorResponse>handleCustomException(CustomEXception ex){
+        ErrorResponse res=new ErrorResponse();
+        res.setMessage(ex.getMessage());
+        res.setErrorType(ex.getErrorType());
+        return new ResponseEntity<>(res, HttpStatus.BAD_REQUEST);
+
+    }
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<ErrorResponse>handleMethodArgumentException(MethodArgumentNotValidException ex){
+        List<FieldErrorResponse>fieldErrorResponse=ex.getBindingResult().getFieldErrors()
+                .stream().map(MappClass::convertToFieldErrorResponse).toList();
+        ErrorResponse res=new ErrorResponse();
+        res.setErrorType(ErrorType.VALIDATION);
+        res.setFieldErrors(fieldErrorResponse);
+
+        return new ResponseEntity<>(res,HttpStatus.BAD_REQUEST);
+    }
+}

@@ -1,0 +1,86 @@
+package com.craftware.dams9.entity;
+
+import com.craftware.dams9.enums.AppointmentStatus;
+import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+import java.time.LocalDateTime;
+@Setter
+@Getter
+@AllArgsConstructor
+@NoArgsConstructor
+@Entity
+@Table(name = "appointments")
+public class Appointment {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+    @Column(nullable = false)
+    private String patientName;
+    @Column(nullable = false)
+    private String patientGender;
+    @Column(nullable = false)
+    private Integer patientAge;
+    @Column(nullable = false)
+    private LocalDateTime apointmentTime;
+    @ManyToOne
+    private Doctor doctor;
+    @Enumerated(EnumType.STRING)
+    private AppointmentStatus appointmentStatus;
+}
+////////////////////////////////////////////////////////////////////
+package com.craftware.dams9.entity;
+
+import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Entity
+@Table(name = "doctors")
+public class Doctor {
+    @Id
+    @GeneratedValue(strategy= GenerationType.IDENTITY)
+    private Long id;
+    @Column(nullable=false)
+    private String name;
+    @Column(nullable=false)
+    private String specialization;
+    @OneToOne
+    private User user;
+}
+
+//////////////////////////////////////////////////////////////////////
+package com.craftware.dams9.entity;
+
+import com.craftware.dams9.enums.UserRole;
+import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+@Setter
+@Getter
+@NoArgsConstructor
+@AllArgsConstructor
+@Entity
+@Table(name = "users")
+public class User {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+    @Column(unique=true,nullable = false)
+    private String userName;
+    @Column(nullable=false)
+    private String password;
+    @Enumerated(EnumType.STRING)
+    private UserRole role;
+}

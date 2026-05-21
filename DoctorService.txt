@@ -1,0 +1,20 @@
+package com.craftware.dams9.service;
+
+import com.craftware.dams9.Mapper.MappClass;
+import com.craftware.dams9.dto.DoctorResponse;
+import com.craftware.dams9.entity.Doctor;
+import com.craftware.dams9.repository.DoctorRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+
+@Service
+@RequiredArgsConstructor
+public class DoctorService {
+    private  final DoctorRepository dRepo;
+
+  public List<DoctorResponse> getAllDoctors(){
+      return dRepo.findAll().stream().map(MappClass::convertToDoctorResponse).toList();
+  }
+}

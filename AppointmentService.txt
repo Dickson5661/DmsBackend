@@ -1,0 +1,82 @@
+package com.craftware.dams9.service;
+
+import com.craftware.dams9.Mapper.MappClass;
+import com.craftware.dams9.dto.AppointmentRequest;
+import com.craftware.dams9.dto.AppointmentResponse;
+import com.craftware.dams9.entity.Appointment;
+import com.craftware.dams9.entity.Doctor;
+import com.craftware.dams9.entity.User;
+import com.craftware.dams9.enums.AppointmentStatus;
+import com.craftware.dams9.enums.ErrorType;
+import com.craftware.dams9.enums.UserRole;
+import com.craftware.dams9.exception.CustomEXception;
+import com.craftware.dams9.repository.AppointmentRepository;
+import com.craftware.dams9.repository.DoctorRepository;
+import lombok.RequiredArgsConstructor;
+import org.jspecify.annotations.Nullable;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+import java.util.Objects;
+
+@RequiredArgsConstructor
+@Service
+public class AppointmentService {
+    private final AppointmentRepository appRepo;
+    private final DoctorRepository dRepo;
+    public AppointmentResponse createAppointment(AppointmentRequest req){
+      Doctor doctor= dRepo.findById(req.getDoctorId()).orElseThrow(()->new CustomEXception("Doctor Not Exist", ErrorType.EXISTANCE));
+       Appointment saved= appRepo.save(MappClass.converToAppointmentEntity(req,doctor));
+       return MappClass.convertToAppointmentResponse(saved);
+
+    }
+    public List<AppointmentResponse>getAllAppointment() {
+        User u = getLoggedInUser();
+        UserRole role = u.getRole();
+        if (role == UserRole.ADMIN) {
+            return appRepo.findAll().stream().map(MappClass::convertToAppointmentResponse).toList();
+        }
+        if (role==UserRole.DOCTOR){
+            Doctor d=dRepo.findByUserId(u.getId()).orElseThrow(()->new CustomEXception("Invalled User Id",ErrorType.EXISTANCE));
+            List<Appointment>app=appRepo.findByDoctorId(d.getId()).orElseThrow(()->new CustomEXception("No Appointments Found For This Doctor",ErrorType.EXISTANCE));
+           return app.stream().map(MappClass::convertToAppointmentResponse).toList();
+        }
+        throw new CustomEXception("You Cant Access Appointment",ErrorType.EXISTANCE);
+    }
+
+    private User getLoggedInUser() {
+        Authentication auth= SecurityContextHolder.getContext().getAuthentication();
+        return (User) auth.getPrincipal();
+    }
+
+    public  AppointmentResponse cancelAppointment(Long id) {
+        User u=getLoggedInUser();
+       UserRole role=u.getRole();
+       if (role==UserRole.ADMIN){
+           Appointment a= appRepo.findById(id).orElseThrow(()->new CustomEXception("Invalled Appointment Id",ErrorType.EXISTANCE));
+           if(a.getAppointmentStatus()!=AppointmentStatus.CANCELLED) {
+               a.setAppointmentStatus(AppointmentStatus.CANCELLED);
+               return MappClass.convertToAppointmentResponse(appRepo.save(a));
+           }
+       }
+         if(role==UserRole.DOCTOR){
+             Appointment a= appRepo.findById(id).orElseThrow(()->new CustomEXception("Invalled Appointment Id",ErrorType.EXISTANCE));
+             Long doctorWhoOwnTheAppointment=a.getDoctor().getId();
+             Doctor d=dRepo.findByUserId(u.getId()).orElseThrow(()->new CustomEXception("Invalled User Id",ErrorType.EXISTANCE));
+             Long doctorWhoWantToCancelAppointment=d.getId();
+             if (Objects.equals(doctorWhoWantToCancelAppointment, doctorWhoOwnTheAppointment)&&a.getAppointmentStatus()!=AppointmentStatus.CANCELLED){
+                 a.setAppointmentStatus(AppointmentStatus.CANCELLED);
+                return MappClass.convertToAppointmentResponse(appRepo.save(a));
+             }
+         }
+         throw new CustomEXception("You cant cancel this appointment",ErrorType.EXISTANCE);
+    }
+
+    public  String deleteAppointment(Long id) {
+        Appointment a= appRepo.findById(id).orElseThrow(()->new CustomEXception("Invalled Appointment Id",ErrorType.EXISTANCE));
+        appRepo.delete(a);
+        return "Appointment Successifully Deleted";
+    }
+}

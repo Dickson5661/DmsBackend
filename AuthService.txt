@@ -1,0 +1,30 @@
+package com.craftware.dams9.service;
+
+import com.craftware.dams9.Mapper.MappClass;
+import com.craftware.dams9.dto.LoginRequest;
+import com.craftware.dams9.dto.LoginResponse;
+import com.craftware.dams9.entity.User;
+import com.craftware.dams9.enums.ErrorType;
+import com.craftware.dams9.exception.CustomEXception;
+import com.craftware.dams9.repository.UserRepository;
+import com.craftware.dams9.security.JwtUtil;
+import lombok.RequiredArgsConstructor;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+@RequiredArgsConstructor
+@Service
+public class AuthService {
+    private  final UserRepository uRepo;
+    private final PasswordEncoder pEncoder;
+    private final JwtUtil jwtUtil;
+
+
+    public LoginResponse login(LoginRequest req){
+    User u=    uRepo.findByUserName(req.getUserName()).orElseThrow(()->new CustomEXception("Invalled Username", ErrorType.AUTHENTICATION));
+    if(!pEncoder.matches(req.getPassword(),u.getPassword())){
+        throw new CustomEXception("Invalled Password",ErrorType.AUTHENTICATION);
+    }
+    String token=jwtUtil.generateToken(u);
+    return MappClass.convertToLoginResponse(u,token);
+    }
+}
